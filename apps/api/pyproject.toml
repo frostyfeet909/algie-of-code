@@ -1,0 +1,47 @@
+[project]
+name = "api"
+version = "0.1.0"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+  "boto3==1.40.64",
+  "botocore==1.40.64",
+  "config",
+  "db",
+  "fastapi==0.118.3",
+  "gunicorn==23.0.0",
+  "orjson==3.11.3",
+  "pydantic==2.12.3",
+  "pydantic-settings==2.11.0",
+  "pyjwt==2.10.1",
+  "python-multipart==0.0.20",
+  "uuid-utils==0.11.1",
+  "uvicorn[standard]==0.38.0",
+]
+
+[tool.uv]
+add-bounds = "exact"
+
+[tool.uv.sources]
+db = { workspace = true }
+config = { workspace = true }
+
+[project.scripts]
+api-dev = "api.main:main"
+
+[tool.pyright]
+extends = "../../pyproject.toml"
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+
+[tool.ruff.lint]
+extend-ignore = [ "F403" ]
+
+[build-system]
+requires = ["uv_build>=0.9.3,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "types-boto3[boto3,s3]==1.40.64",
+]

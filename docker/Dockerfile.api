@@ -1,0 +1,47 @@
+FROM ghcr.io/astral-sh/uv:0.9-python3.14-bookworm-slim AS build
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential libpq-dev curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY pyproject.toml uv.lock ./
+COPY apps/api/pyproject.toml apps/api/pyproject.toml
+COPY libs/db/pyproject.toml libs/db/pyproject.toml
+COPY libs/config/pyproject.toml libs/config/pyproject.toml
+COPY libs/util/pyproject.toml libs/util/pyproject.toml
+
+RUN uv sync --frozen --no-default-groups --no-install-workspace \
+ --project apps/api --compile-bytecode --no-editable --no-cache
+
+# COPY apps/api/src apps/api/src
+# COPY libs/db/src libs/db/src
+# COPY libs/config/src libs/config/src
+# COPY libs/util/src libs/util/src
+
+# RUN uv sync --no-editable --project apps/api --compile-bytecode --no-cache
+
+
+FROM python:3.14-slim AS runtime
+
+ENV PYTHONPATH=/app/apps/api/src:/app/libs/db/src:/app/libs/config/src:/app/libs/util/src
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 \
+  && rm -rf /var/lib/apt/lists/*
+
+COPY scripts/gunicorn_config.py /app/apps/api/gunicorn_config.py
+
+COPY --from=build --chown=app:app /app/.venv /app/.venv
+
+COPY libs/db/src libs/db/src
+COPY libs/config/src libs/config/src
+COPY libs/util/src libs/util/src
+COPY apps/api/src apps/api/src
+
+CMD ["/app/.venv/bin/gunicorn", "-k", "uvicorn.workers.UvicornWorker", "-c", "/app/apps/api/gunicorn_config.py", "api:app"]
+
+#CMD ["tail", "-f", "/dev/null"]

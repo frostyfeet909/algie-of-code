@@ -1,0 +1,43 @@
+name: advent-of-code-local
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.api
+    container_name: advent-of-code-api
+    restart: unless-stopped
+    env_file: [ .env, .env.docker ]
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  migrations:
+    build:
+      dockerfile: ./docker/Dockerfile.migrations
+    container_name: advent-of-code-migrations
+    restart: no
+    env_file: [ .env, .env.docker ]
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17
+    container_name: advent-of-code-db
+    restart: unless-stopped
+    env_file: [ .env, .env.docker ]
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-q", "-d", "postgres", "-U", "postgres" ]
+      interval: 1s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    volumes:
+      - "postgres:/var/lib/postgresql/data"
+
+volumes:
+  postgres:
+    external: false

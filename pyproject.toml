@@ -1,0 +1,62 @@
+[project]
+name = "advent-of-code"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []
+
+[tool.uv]
+add-bounds = "exact"
+required-version = ">=0.9.3,<0.10.0"
+
+[tool.uv.workspace]
+members = ["apps/api", "apps/migrations", "libs/*"]
+
+[tool.uv.sources]
+db = { workspace = true }
+config = { workspace = true }
+api = { workspace = true }
+migrations = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pyright==1.1.407",
+    "ruff==0.14.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.3,<0.10.0"]
+build-backend = "uv_build"
+
+
+[tool.pyright]
+include = ["**/src/**/*.py"]
+typeCheckingMode = "strict"
+reportUnusedImport = "none"  # Handled by ruff
+reportMissingTypeStubs = "none"  # just dumb
+venvPath = "."
+venv = ".venv"
+
+[tool.ruff]
+include = ["**/src/**/*.py"]
+target-version = "py314"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "E501", "ERA001", "T20", "D", "TRY003", "EM101", "PLR2004", "FAST003",  # I hate these
+    "W191", "E111", "E114", "E117", "D206", "D300", "Q000", "Q001", "Q002", "Q003", "COM812", "COM819", "ISC001", "ISC002",  # https://docs.astral.sh/ruff/formatter/#conflicting-lint-rules
+    ]
+fixable = ["ALL"]
+unfixable = ["T20", "ERA001", "F401"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/settings.py" = ["N802", "RUF012", "TC001", "TC002", "TC003"]
+"**/_settings.py" = ["N802", "RUF012", "TC001", "TC002", "TC003"]
+"scripts/**" = ["INP001"]
+"**/models/**/*.py" = ["TC001", "TC002", "TC003"]
+"**/schemas/**/*.py" = ["TC001", "TC002", "TC003"]
+"**/routes/**/*.py" = ["TC001", "TC002", "TC003"]
+"**/dependencies/**/*.py" = ["TC001", "TC002", "TC003"]

@@ -1,0 +1,28 @@
+[project]
+name = "migrations"
+version = "0.1.0"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+  "alembic==1.17.0",
+  "alembic-postgresql-enum==1.8.0",
+  "config",
+  "db",
+]
+
+[tool.uv]
+add-bounds = "exact"
+
+[tool.uv.sources]
+db = { workspace = true }
+config = { workspace = true }
+
+[tool.pyright]
+extends = "../../pyproject.toml"
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+exclude = ["versions"]
+
+[build-system]
+requires = ["uv_build>=0.9.3,<0.10.0"]
+build-backend = "uv_build"

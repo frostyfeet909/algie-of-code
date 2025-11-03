@@ -1,0 +1,28 @@
+[project]
+name = "db"
+version = "0.1.0"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "config",
+    "sqlalchemy-declarative-extensions>=0.16.4,<0.17.0",
+    "sqlalchemy[postgresql]>=2.0.44,<3.0.0",
+]
+
+[tool.uv]
+add-bounds = "major"
+
+[tool.uv.sources]
+config = { workspace = true }
+
+[tool.pyright]
+extends = "../../pyproject.toml"
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+
+[tool.ruff.lint]
+extend-ignore = [ "F403" ]
+
+[build-system]
+requires = ["uv_build>=0.9.3,<0.10.0"]
+build-backend = "uv_build"
