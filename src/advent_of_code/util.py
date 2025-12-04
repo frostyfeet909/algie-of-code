@@ -6,6 +6,7 @@ from shlex import split
 class SplitType(Enum):
     WHITESPACE = 1
     NONE = 2
+    COMMA = 3
 
 
 def load_data(day: int, year: int) -> list[str]:
@@ -46,6 +47,8 @@ def load_data_matrix[T: str | int](
                 line_split = line.split()
             case SplitType.NONE:
                 line_split = list(line)
+            case SplitType.COMMA:
+                line_split = line.split(",")
         if type_ is int:
             row = [int(char) for char in line_split if char]
             matrix.append(row)  # pyright: ignore[reportArgumentType]
