@@ -1,4 +1,11 @@
+from enum import Enum
 from pathlib import Path
+from shlex import split
+
+
+class SplitType(Enum):
+    WHITESPACE = 1
+    NONE = 2
 
 
 def load_data(day: int, year: int) -> list[str]:
@@ -25,13 +32,26 @@ def load_data_raw(day: int, year: int) -> str:
         return file.read()
 
 
-def load_data_matrix(day: int, year: int) -> list[list[int]]:
+def load_data_matrix[T: str | int](
+    day: int,
+    year: int,
+    type_: type[T] = int,
+    split_type: SplitType = SplitType.WHITESPACE,
+) -> list[list[T]]:
     lines = load_data(day, year)
-    matrix: list[list[int]] = []
+    matrix: list[list[T]] = []
     for line in lines:
-        line_split = line.split()
-        row = [int(char) for char in line_split if char.isdigit()]
-        matrix.append(row)
+        match split_type:
+            case SplitType.WHITESPACE:
+                line_split = line.split()
+            case SplitType.NONE:
+                line_split = list(line)
+        if type_ is int:
+            row = [int(char) for char in line_split if char]
+            matrix.append(row)  # pyright: ignore[reportArgumentType]
+        else:
+            row = [char for char in line_split if char]
+            matrix.append(row)  # pyright: ignore[reportArgumentType]
 
     return matrix
 
